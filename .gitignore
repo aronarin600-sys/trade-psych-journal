@@ -1,0 +1,28 @@
+# Secrets and API keys
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+*secret*
+*credentials*
+*apikey*
+*api_key*
+
+# Dependencies
+node_modules/
+
+# Your trade data: journal backups and MT5 reports stay on your computer
+trading-journal-backup-*.json
+trades-*.csv
+ReportHistory-*.htm*
+Report-*.htm*
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

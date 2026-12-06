@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Psych | Trading Journal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236e56f8'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --side1:#1b1838;--side2:#262150;--accent:#6e56f8;--accent2:#8b78ff;
+  --bg:#f4f5fa;--card:#fff;--line:#e8e9f1;--text:#1d2033;--muted:#8b8fa7;
+  --green:#21a86b;--greenbg:#dff4ea;--greenbd:#9fdcc0;
+  --red:#ef4d56;--redbg:#fde4e5;--redbd:#f5aeb2;--blue:#6e56f8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+.app{display:flex;min-height:100vh}
+
+/* ---------- SIDEBAR ---------- */
+.side{width:220px;flex-shrink:0;background:linear-gradient(180deg,var(--side1),var(--side2));color:#c9c7e6;padding:18px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;margin:2px 4px 22px;color:#fff}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#a48bff);display:grid;place-items:center;flex-shrink:0;box-shadow:0 4px 14px rgba(110,86,248,.45)}
+.logo .mark svg{width:20px;height:20px}
+.logo b{display:block;font-size:15px;font-weight:700;letter-spacing:1.6px;line-height:1.1}
+.logo small{display:block;font-size:10px;color:#9d9ac4;letter-spacing:.6px;margin-top:3px;text-transform:uppercase}
+.add{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 12px;font-weight:600;font-size:13px;text-align:left;margin-bottom:18px;cursor:pointer}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#c9c7e6;text-decoration:none;font-size:13px;margin-bottom:2px;cursor:pointer}
+.nav a:hover{background:rgba(255,255,255,.06)}
+.nav a.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.nav svg{width:16px;height:16px;flex-shrink:0;opacity:.9}
+.user{margin-top:auto;background:rgba(255,255,255,.08);border-radius:10px;padding:10px;display:flex;align-items:center;gap:10px;color:#fff;font-size:12px}
+.user i{width:28px;height:28px;border-radius:50%;background:var(--accent2);display:grid;place-items:center;font-style:normal;font-weight:700}
+
+/* ---------- TOP BAR ---------- */
+.main{flex:1;min-width:0}
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.topbar h1{font-size:17px;font-weight:600}
+.tools{display:flex;gap:8px;align-items:center}
+.pill{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;color:#4b4f66;background:#fff;display:flex;gap:6px;align-items:center}
+.btn{background:var(--accent);color:#fff;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600}
+.wrap{padding:20px 24px}
+.hello{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hello h2{font-size:18px;font-weight:600}
+.hello span{color:var(--muted);font-size:12px}
+
+/* ---------- WIDGETS ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.widgets{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.wt{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:10px}
+.wt .q{width:13px;height:13px;border:1px solid #c3c5d4;border-radius:50%;font-size:9px;display:grid;place-items:center;color:#a5a8bb;cursor:help;position:relative}
+.q[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:19px;left:-12px;width:210px;background:#1d2033;color:#fff;font-size:11px;font-weight:400;line-height:1.45;padding:8px 10px;border-radius:8px;z-index:30;white-space:normal;text-align:left;box-shadow:0 8px 24px rgba(20,18,40,.25)}
+.upl{border:1.5px dashed #cfc6ff;background:#faf9ff;border-radius:10px;padding:14px;margin-bottom:16px}
+.upl.over{border-color:var(--accent);background:#eeeafe}
+.pill select{border:none;background:transparent;font:inherit;color:inherit;cursor:pointer;outline:none;padding-right:2px}
+.pill.act{border-color:var(--accent);color:var(--accent);background:#f6f4ff}
+.brk td,.brk th{text-align:right;white-space:nowrap}.brk td:first-child,.brk th:first-child{text-align:left;font-weight:600}
+.brk .bw{width:28%;min-width:120px}
+.brk .bt{position:relative;height:8px;background:#f2f2f7;border-radius:4px}
+.brk .bt i{position:absolute;top:0;height:8px;border-radius:4px}
+.rephd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.badge{background:#eeeafe;color:var(--accent);font-size:10px;font-weight:600;border-radius:5px;padding:1px 6px}
+.val{font-size:22px;font-weight:700}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.mini{display:flex;gap:6px;margin-top:2px}
+.mini b{font-size:10px;font-weight:600;border-radius:10px;padding:1px 7px}
+.mini .g{background:var(--greenbg);color:var(--green)}.mini .n{background:#eeeafe;color:var(--accent)}.mini .r{background:var(--redbg);color:var(--red)}
+.bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:10px 0 6px;background:#eee}
+.bar .g{background:var(--green)}.bar .r{background:var(--red)}
+.barl{display:flex;justify-content:space-between;font-size:11px;font-weight:600}
+
+/* ---------- GRID BELOW ---------- */
+.row2{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:-4px 0 12px}
+.tabs a{padding:0 0 9px;color:var(--muted);font-weight:500;cursor:pointer;font-size:12.5px}
+.tabs a.on{color:var(--text);border-bottom:2px solid var(--accent)}
+svg text{font-family:inherit;font-size:10px;fill:#9ea2b8}
+
+/* ---------- CALENDAR ---------- */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calnav{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.calnav button{border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer;color:#555;font-size:15px}
+.today{border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:600;background:#fff;cursor:pointer}
+.mstats{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.mstats b{font-size:11px;padding:2px 8px;border-radius:6px}
+.calbody{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dn{text-align:center;font-size:11px;color:var(--muted);font-weight:600;padding:6px 0;background:#f7f7fb;border-radius:6px}
+.day{height:92px;border:1px solid var(--line);border-radius:8px;padding:6px;position:relative;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right}
+.day .n{position:absolute;top:6px;right:8px;font-size:11px;color:#8d91a8;font-weight:500}
+.day .v{font-weight:700;font-size:14px;width:100%;text-align:center;margin-top:10px}
+.day .t,.day .s{font-size:10px;color:#5d6178;width:100%;text-align:center}
+.day .s{color:#8d91a8}
+.day.w{background:var(--greenbg);border-color:var(--greenbd)}
+.day.l{background:var(--redbg);border-color:var(--redbd)}
+.day.b{background:#efedff;border-color:#c9c0ff}
+.day.x{background:#fafafc;border-color:#f0f0f5}
+.day.x .n{color:#c5c7d4}
+.weeks{display:grid;gap:6px;padding-top:30px}
+.wk{height:92px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
+.wk .l{font-size:11px;color:var(--muted)}.wk .a{font-size:14px;font-weight:700;margin:3px 0}
+.wk .d{font-size:10px;color:#fff;background:#b6b9cc;border-radius:5px;padding:1px 6px;align-self:flex-start}
+.wk .d.on{background:var(--accent)}
+
+/* ---------- TABLES ---------- */
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--muted);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid #f2f2f7;font-size:12px}
+.tag{font-size:10px;font-weight:600;border-radius:5px;padding:2px 7px}
+.tag.buy{background:var(--greenbg);color:var(--green)}.tag.sell{background:var(--redbg);color:var(--red)}
+
+/* ---------- REPORTS ---------- */
+.rep{display:grid;grid-template-columns:200px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.repnav{border-right:1px solid var(--line);padding:14px 10px;background:#fcfcfe}
+.repnav p{padding:8px 10px;border-radius:7px;color:#4b4f66;font-size:12.5px;cursor:pointer}
+.repnav p:hover{background:#f4f3fb}
+.repnav p.on{background:#eeeafe;color:var(--accent);font-weight:600}
+.repnav small{display:block;padding:10px 10px 4px;color:var(--muted);font-size:11px;font-weight:600}
+.repmain{padding:20px 24px}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 18px}
+.top3 b{display:block;font-size:12px;margin-bottom:3px}
+.top3 .v{font-size:15px;font-weight:700}.top3 small{color:var(--muted);font-size:11px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.srow{display:flex;justify-content:space-between;padding:9px 8px;font-size:12.5px}
+.srow:nth-child(odd){background:#f7f7fb}
+.srow span:first-child{color:#4b4f66}.srow span:last-child{font-weight:600}
+.view{display:none}.view.on{display:block}
+
+
+/* ---------- NEW ROWS ---------- */
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.35fr);gap:12px;margin-bottom:12px}
+.row4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:12px;margin-bottom:12px}
+.rt{display:flex;flex-direction:column;padding:14px 14px 10px}
+.rtabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.rtabs a{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--muted);padding-bottom:9px;cursor:pointer}
+.rtabs a.on{color:var(--accent);border-bottom:2px solid var(--accent)}
+.rtable th{background:#f4f4f9;text-align:center;font-size:11px;color:#6b6f88;padding:9px 6px;border:none}
+.rtable th:first-child{border-radius:7px 0 0 7px}.rtable th:last-child{border-radius:0 7px 7px 0}
+.rtable td{text-align:center;padding:10px 6px;font-size:12px;color:#3b3f57;border-bottom:1px solid #f2f2f7}
+.rtable tr:hover td{background:#f8f8fc}
+.rtable td:last-child{font-weight:600}
+.rtable td.pos{color:var(--green)}.rtable td.neg{color:var(--red)}
+.more{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 2px;cursor:pointer;margin-top:auto}
+.more:hover{color:var(--accent)}
+.score-num{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+.score-num b{font-size:20px;color:var(--accent);margin-left:6px}
+@media(max-width:1100px){.row3{grid-template-columns:1fr 1fr}.row4{grid-template-columns:1fr}}
+@media(max-width:760px){.row3{grid-template-columns:1fr}}
+
+/* ---------- ADDED: forms, modal, toolbar ---------- */
+.logo,.user{cursor:pointer}
+.add:hover,.b2.pri:hover{filter:brightness(1.08)}
+.sample{background:#eeeafe;color:var(--accent);border-radius:10px;padding:9px 14px;font-size:12px;margin-bottom:12px;display:none;justify-content:space-between;align-items:center;gap:10px}
+.sample.on{display:flex}
+.empty{color:var(--muted);text-align:center;padding:60px 0;font-size:12px}
+.tbar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.b2{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:12px;color:#4b4f66;cursor:pointer;font-family:inherit}
+.b2:hover{border-color:#cfd1e0}
+.b2.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.b2.del{color:var(--red);border-color:var(--redbd)}
+tr[data-id]{cursor:pointer}
+tr[data-id]:hover td{background:#f8f8fc}
+.tnote{color:var(--muted);font-size:11px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(20,18,40,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:460px;padding:20px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(20,18,40,.25)}
+.mbox h3{font-size:16px;margin-bottom:14px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);font-weight:600}
+.fg .full{grid-column:1/-1}
+.fg input,.fg select,.fg textarea,.dnote{border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:13px;color:var(--text);background:#fff}
+.fg input:focus,.fg select:focus,.fg textarea:focus,.dnote:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #eeeafe}
+.macts{display:flex;gap:8px;margin-top:16px;align-items:center}.macts .sp{flex:1}
+.dnote{width:100%;margin-top:10px;font-size:12px;min-height:56px;resize:vertical}
+.mbox h4{font-size:13px;margin:16px 0 6px}
+.hint{color:var(--muted);font-size:12px;line-height:1.55}
+ol.hint{padding-left:18px}
+.hint a,.lnk{color:var(--accent);cursor:pointer;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1d2033;color:#fff;padding:10px 16px;border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast.bad{background:var(--red)}
+.fab{display:none;position:fixed;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:26px;box-shadow:0 6px 18px rgba(110,86,248,.4);z-index:40;cursor:pointer}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:1100px){.widgets{grid-template-columns:repeat(3,1fr)}.row2{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .app{flex-direction:column}
+  .side{width:100%;height:auto;position:static;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 12px;gap:6px}
+  .logo{margin:0 auto 0 4px}.logo small{display:none}.add,.user{display:none}
+  .nav{display:flex;width:100%;overflow-x:auto;gap:4px}.nav a{white-space:nowrap;padding:7px 10px}
+  .topbar{padding:0 14px}.tools .pill{display:none}
+  .wrap{padding:14px 12px}
+  .widgets{grid-template-columns:1fr 1fr}
+  .calbody{grid-template-columns:1fr}.weeks{grid-template-columns:repeat(3,1fr);padding-top:0}.wk{height:auto}
+  .day{height:58px;padding:3px}.day .v{font-size:10px}.day .t,.day .s{display:none}
+  .rep{grid-template-columns:1fr}.repnav{display:none}.sgrid,.top3{grid-template-columns:1fr;gap:10px}
+  .hide-m{display:none}
+  .fab{display:block}
+  .fg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="logo">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+      <div><b>TRADE PSYCH</b><small>Trading Journal</small></div>
+    </div>
+    <button class="add" id="addBtn">+ &nbsp;Add Trade</button>
+    <nav class="nav">
+      <a class="on" data-v="dash"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Dashboard</a>
+      <a data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Daily Journal</a>
+      <a data-v="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Trades</a>
+      <a data-v="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Reports</a>
+    </nav>
+    <div class="user" id="userBox" title="Click to change your name"><i id="initial"></i><span id="uname"></span></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="title">Dashboard</h1>
+      <div class="tools">
+        <label class="pill" id="pRange">&#128197; <select id="fRange">
+          <option value="all">All time</option><option value="month">This month</option><option value="lastmonth">Last month</option>
+          <option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="year">This year</option></select></label>
+        <label class="pill" id="pSym">&#9881; <select id="fSym"><option value="">All symbols</option></select></label>
+        <label class="pill" id="pSide">&#8645; <select id="fSide"><option value="">Buy &amp; Sell</option><option value="Buy">Buy only</option><option value="Sell">Sell only</option></select></label>
+        <span class="btn">Last update: <span id="lastup"></span></span>
+      </div>
+    </div>
+
+    <div class="wrap">
+
+      <!-- ===== DASHBOARD VIEW ===== -->
+      <div class="view on" id="v-dash">
+        <div class="hello"><h2 id="greet"></h2><span id="sync"></span></div>
+        <div class="sample" id="samplebar">
+          <span>You're looking at <b>sample trades</b>. They disappear automatically when you add your first real trade.</span>
+          <button class="b2" id="clearSample">Clear sample data</button>
+        </div>
+        <div class="widgets" id="widgets"></div>
+
+        <!-- row: score + 2 charts -->
+        <div class="row3">
+          <div class="card"><div class="wt">Your Score <span class="q" data-tip="A 0–100 rating combining your win rate, profit factor and average win vs. average loss.">i</span></div><div id="score"></div></div>
+          <div class="card"><div class="wt">Daily net cumulative P&amp;L <span class="q" data-tip="Your running account growth: each day's net P&L added to the total so far.">i</span></div><div id="chart"></div></div>
+          <div class="card"><div class="wt">Net daily P&amp;L <span class="q" data-tip="Net profit or loss for each trading day. Green = winning day, red = losing day.">i</span></div><div id="chart2"></div></div>
+        </div>
+
+        <!-- row: recent trades + calendar -->
+        <div class="row4">
+          <div class="card rt">
+            <div class="rtabs"><a class="on" data-rt="recent">RECENT TRADES</a><a data-rt="open">OPEN POSITIONS</a></div>
+            <table class="rtable"><thead><tr><th>Close Date</th><th>Symbol</th><th>Net P&amp;L</th></tr></thead><tbody id="recent"></tbody></table>
+            <div id="openpos" style="display:none;text-align:center;color:var(--muted);padding:40px 0;font-size:12px">No open positions</div>
+            <a class="more" id="viewmore">View More</a>
+          </div>
+          <div class="card">
+            <div class="calhead">
+              <div class="calnav">
+                <button id="prev">&#8249;</button><span class="today" id="todayBtn">TODAY</span><button id="next">&#8250;</button><span id="mlabel"></span>
+              </div>
+              <div class="mstats" id="mstats"></div>
+            </div>
+            <div class="calbody"><div class="cal" id="cal"></div><div class="weeks" id="weeks"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DAILY JOURNAL VIEW ===== -->
+      <div class="view" id="v-journal"><div id="journal" style="display:grid;gap:12px"></div></div>
+
+      <!-- ===== TRADES VIEW ===== -->
+      <div class="view" id="v-trades">
+        <div class="tbar">
+          <button class="b2 pri" id="pasteBtn2">&#8615; Import from MT5</button>
+          <button class="b2" id="importBtn">&#8613; Restore backup</button>
+          <button class="b2" id="exportCsv">&#8615; Export CSV</button>
+          <button class="b2" id="exportJson">&#8615; Backup (JSON)</button>
+          <button class="b2 del" id="clearAll">Delete all</button>
+          <button class="b2 pri" id="addBtn2">+ Add Trade</button>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="card" style="overflow-x:auto">
+          <table><thead><tr><th>Open Date</th><th>Symbol</th><th>Side</th><th>Hold Time</th><th>R-Multiple</th><th class="hide-m">Notes</th><th style="text-align:right">Net P&amp;L</th></tr></thead><tbody id="tradelog"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ===== REPORTS VIEW ===== -->
+      <div class="view" id="v-reports">
+        <div class="rep">
+          <div class="repnav">
+            <p class="on" data-rep="overview">Overview</p>
+            <small>Date &amp; Time</small><p data-rep="weekday">Days of week</p><p data-rep="month">Months</p><p data-rep="duration">Trade duration</p>
+            <small>Instrument</small><p data-rep="symbol">Symbols</p><p data-rep="side">Buy vs Sell</p>
+            <small>Risk</small><p data-rep="rmult">R-Multiple</p>
+          </div>
+          <div class="repmain">
+            <div class="rephd"><div>
+              <div style="font-weight:600;font-size:14px" id="repTitle">YOUR STATS</div>
+              <div style="color:var(--muted);font-size:11px" id="rangeLbl">(ALL DATES)</div>
+            </div></div>
+            <div id="repOverview">
+              <div class="top3" id="top3"></div>
+              <div class="sgrid"><div id="sl"></div><div id="sr"></div></div>
+            </div>
+            <div id="repTable" style="display:none;overflow-x:auto"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- mobile add button -->
+<button class="fab" id="fab" aria-label="Add trade">+</button>
+
+<!-- ADD / EDIT TRADE -->
+<div class="modal" id="modal">
+  <form class="mbox" id="tform" autocomplete="off">
+    <h3 id="mtitle">Add Trade</h3>
+    <div class="fg">
+      <label>Date<input type="date" name="date" required></label>
+      <label>Symbol<input name="sym" required placeholder="XAUUSD" list="symlist"></label>
+      <label>Side<select name="side"><option>Buy</option><option>Sell</option></select></label>
+      <label>Net P&amp;L ($)<input name="pnl" type="number" step="any" required placeholder="use minus for a loss"></label>
+      <label>R-Multiple<input name="r" type="number" step="any" placeholder="e.g. 2 or -1"></label>
+      <label>Hold time (minutes)<input name="mins" type="number" min="0" step="any" placeholder="e.g. 30"></label>
+      <label class="full">Notes<textarea name="notes" rows="3" placeholder="Setup, reason for entry, what went well, what to improve..."></textarea></label>
+    </div>
+    <datalist id="symlist"></datalist>
+    <div class="macts">
+      <button type="button" class="b2 del" id="mdel">Delete</button><span class="sp"></span>
+      <button type="button" class="b2" id="mcancel">Cancel</button>
+      <button type="submit" class="b2 pri">Save Trade</button>
+    </div>
+  </form>
+</div>
+
+<!-- PASTE FROM MT5 -->
+<div class="modal" id="pasteModal">
+  <div class="mbox" style="max-width:640px">
+    <h3>Import trades from MT5</h3>
+    <div class="upl" id="dropZone">
+      <b>Option 1: Upload your MT5 report</b> <span class="badge">Recommended</span>
+      <p class="hint" style="margin:4px 0 10px">In MT5, open <b>Toolbox → History</b>, right-click in the trade list, choose <b>Report → HTML</b> and save the file (it's named <b>ReportHistory-…html</b>). Then choose it here or drag it onto the page.</p>
+      <button type="button" class="b2 pri" id="reportBtn">&#128196; Choose report file (.html)</button>
+      <span class="hint" id="reportName" style="margin-left:8px"></span>
+      <input type="file" id="reportFile" accept=".html,.htm,text/html" hidden>
+    </div>
+    <b style="font-size:12.5px">Option 2: Copy and paste</b>
+    <p class="hint" style="margin:4px 0 0">In <b>Toolbox → History</b>, right-click and choose <b>Positions</b>. Click one row, press <b>Ctrl+A</b> and <b>Ctrl+C</b>, then paste below with <b>Ctrl+V</b>.</p>
+    <textarea id="pasteBox" class="dnote" style="min-height:130px;font-family:Consolas,monospace;font-size:11px;white-space:pre" placeholder="Paste your MT5 history here..."></textarea>
+    <p class="hint" style="margin-top:6px">You can import your whole history every time. Trades already in your journal are skipped.</p>
+    <p class="hint" id="pasteInfo" style="margin-top:8px"></p>
+    <div class="macts"><span class="sp"></span>
+      <button type="button" class="b2" id="pasteCancel">Cancel</button>
+      <button type="button" class="b2 pri" id="pasteGo">Add trades</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================
+   SAVED IN THIS BROWSER  —  use "Backup (JSON)" on the
+   Trades page now and then to keep a copy safe.
+   ====================================================== */
+const KEY="tj_trades", NKEY="tj_daynotes", SKEY="tj_settings";
+const SAMPLE=[
+  {date:"2026-11-03",sym:"XAUUSD",side:"Buy",pnl:540,r:2.0,mins:30},{date:"2026-11-03",sym:"XAUUSD",side:"Sell",pnl:275,r:1.0,mins:18},
+  {date:"2026-11-04",sym:"XAUUSD",side:"Buy",pnl:1050,r:3.5,mins:62},{date:"2026-11-05",sym:"XAUUSD",side:"Sell",pnl:-300,r:-1.0,mins:14},
+  {date:"2026-11-05",sym:"XAUUSD",side:"Buy",pnl:-338,r:-1.1,mins:9},{date:"2026-11-06",sym:"XAUUSD",side:"Buy",pnl:556,r:1.8,mins:28},
+  {date:"2026-11-09",sym:"XAUUSD",side:"Sell",pnl:600,r:2.0,mins:35},{date:"2026-11-10",sym:"XAUUSD",side:"Buy",pnl:-788,r:-2.6,mins:12},
+  {date:"2026-11-11",sym:"XAUUSD",side:"Buy",pnl:875,r:2.9,mins:40},{date:"2026-11-12",sym:"XAUUSD",side:"Sell",pnl:608,r:2.0,mins:22},
+  {date:"2026-11-13",sym:"XAUUSD",side:"Buy",pnl:1180,r:3.9,mins:55},{date:"2026-11-13",sym:"XAUUSD",side:"Sell",pnl:-120,r:-0.4,mins:6},
+  {date:"2026-11-16",sym:"XAUUSD",side:"Buy",pnl:113,r:0.4,mins:15},{date:"2026-11-17",sym:"XAUUSD",side:"Buy",pnl:225,r:0.8,mins:20},
+  {date:"2026-11-18",sym:"XAUUSD",side:"Sell",pnl:0,r:0,mins:5},{date:"2026-11-19",sym:"XAUUSD",side:"Buy",pnl:-37.5,r:-0.1,mins:8},
+  {date:"2026-11-20",sym:"XAUUSD",side:"Buy",pnl:490,r:1.6,mins:26},{date:"2026-11-24",sym:"XAUUSD",side:"Sell",pnl:715,r:2.4,mins:33},
+  {date:"2026-11-25",sym:"XAUUSD",side:"Buy",pnl:-260,r:-0.9,mins:10},{date:"2026-11-26",sym:"XAUUSD",side:"Buy",pnl:380,r:1.3,mins:24},
+  {date:"2026-12-01",sym:"XAUUSD",side:"Sell",pnl:640,r:2.1,mins:31},{date:"2026-12-02",sym:"XAUUSD",side:"Buy",pnl:-210,r:-0.7,mins:11},
+  {date:"2026-12-03",sym:"XAUUSD",side:"Buy",pnl:455,r:1.5,mins:27}
+];
+const $id=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function read(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
+let TRADES=read(KEY,null)||SAMPLE.map(t=>({...t,id:uid(),sample:true}));
+let NOTES=read(NKEY,{});
+let SET=Object.assign({brand:"Your Brand",user:"Trader"},read(SKEY,{}));
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(TRADES));localStorage.setItem(NKEY,JSON.stringify(NOTES));localStorage.setItem(SKEY,JSON.stringify(SET))}
+  catch(e){alert("Could not save — your browser storage may be full or blocked.")}
+}
+function toast(msg){const el=$id("toast");el.textContent=msg;el.className="toast on";clearTimeout(toast.t);toast.t=setTimeout(()=>el.className="toast",3500)}
+/* the first real trade(s) replace the sample trades */
+function dropSamples(){if(!TRADES.some(x=>!x.sample))TRADES=TRADES.filter(x=>!x.sample)}
+
+/* ======================================================
+   HELPERS + STATS
+   ====================================================== */
+const money=n=>(n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const short=n=>{const a=Math.abs(n),s=n<0?"-$":"$";return a>=1000?s+(a/1000).toFixed(2).replace(/\.?0+$/,"")+"K":s+(+a.toFixed(2)).toLocaleString()};
+const sum=a=>a.reduce((s,x)=>s+x,0), avg=a=>a.length?sum(a)/a.length:0, cls=n=>n>0?"pos":n<0?"neg":"";
+const r2=n=>Math.round(n*100)/100;
+const fmtD=d=>{const[a,b,c]=d.split("-");return `${b}/${c}/${a}`};
+const fmtMins=m=>m==null||m===""||isNaN(m)?"-":(+m)+" min";
+const fmtR=r=>(+r||0).toFixed(2)+"R";
+const fmtPF=pf=>isFinite(pf)?pf.toFixed(2):"∞";
+
+let T,P,W,L,BE,D,M,dk,dv,mk,mv,grossW,grossL,PF,dW,dL,dB,avgW,avgL,ratio;
+const grp=f=>{const m={};T.forEach(t=>{const k=f(t);m[k]=m[k]||{pnl:0,n:0,w:0,r:0,list:[]};m[k].pnl=r2(m[k].pnl+t.pnl);m[k].n++;m[k].r+=+t.r||0;if(t.pnl>0)m[k].w++;m[k].list.push(t)});return m};
+/* ---------- top-bar filters ---------- */
+const F={range:"all",sym:"",side:""};
+const RANGE_LBL={all:"ALL DATES",month:"THIS MONTH",lastmonth:"LAST MONTH","30":"LAST 30 DAYS","90":"LAST 90 DAYS",year:"THIS YEAR"};
+function inRange(d){
+  if(F.range==="all")return true;
+  const n=new Date(),ym=iso(n).slice(0,7);
+  if(F.range==="month")return d.startsWith(ym);
+  if(F.range==="lastmonth")return d.startsWith(iso(new Date(n.getFullYear(),n.getMonth()-1,1)).slice(0,7));
+  if(F.range==="year")return d.startsWith(String(n.getFullYear()));
+  const from=new Date(n);from.setDate(n.getDate()-(+F.range)+1);return d>=iso(from);
+}
+const filtered=()=>F.range!=="all"||F.sym||F.side;
+function compute(){
+  T=TRADES.map((t,i)=>({...t,pnl:+t.pnl||0,_i:i}))
+    .filter(t=>inRange(t.date)&&(!F.sym||t.sym===F.sym)&&(!F.side||t.side===F.side))
+    .sort((a,b)=>a.date.localeCompare(b.date)||a._i-b._i);
+  P=T.map(t=>t.pnl);W=P.filter(x=>x>0);L=P.filter(x=>x<0);BE=P.filter(x=>x===0);
+  D=grp(t=>t.date);M=grp(t=>t.date.slice(0,7));
+  dk=Object.keys(D).sort();dv=dk.map(k=>D[k].pnl);mk=Object.keys(M).sort();mv=mk.map(k=>M[k].pnl);
+  grossW=sum(W);grossL=Math.abs(sum(L));PF=grossL?grossW/grossL:(grossW?Infinity:0);
+  dW=dv.filter(x=>x>0).length;dL=dv.filter(x=>x<0).length;dB=dv.filter(x=>x===0).length;
+  avgW=avg(W);avgL=Math.abs(avg(L));ratio=avgL?avgW/avgL:0;
+}
+
+/* ---------- names + greeting ---------- */
+function names(){
+  $id("uname").textContent=SET.user;$id("initial").textContent=(SET.user||"?")[0].toUpperCase();
+  const hr=new Date().getHours();
+  $id("greet").textContent=(hr<12?"Good morning":hr<18?"Good afternoon":"Good evening")+", "+SET.user+"!";
+  $id("lastup").textContent=dk.length?new Date(dk[dk.length-1]+"T00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}):"-";
+  $id("sync").textContent="Last trade logged: "+(dk[dk.length-1]||"-");
+  $id("samplebar").classList.toggle("on",TRADES.some(t=>t.sample));
+  const syms=[...new Set(TRADES.map(t=>t.sym))].sort();
+  $id("symlist").innerHTML=syms.map(s=>`<option value="${esc(s)}">`).join("");
+  if(F.sym&&!syms.includes(F.sym))F.sym="";
+  $id("fSym").innerHTML=`<option value="">All symbols</option>`+syms.map(s=>`<option value="${esc(s)}"${s===F.sym?" selected":""}>${esc(s)}</option>`).join("");
+  $id("pRange").classList.toggle("act",F.range!=="all");$id("pSym").classList.toggle("act",!!F.sym);$id("pSide").classList.toggle("act",!!F.side);
+  $id("rangeLbl").textContent="("+RANGE_LBL[F.range]+(F.sym?" · "+F.sym:"")+(F.side?" · "+F.side.toUpperCase()+" ONLY":"")+")";
+}
+function setFilter(){F.range=$id("fRange").value;F.sym=$id("fSym").value;F.side=$id("fSide").value;cur=null;render()}
+["fRange","fSym","fSide"].forEach(id=>$id(id).onchange=setFilter);
+
+/* ---------- gauges ---------- */
+function semi(w,b,l){
+  const tot=w+b+l||1,R=34,C=Math.PI*R;let off=0,out="";
+  [[w,"#21a86b"],[b,"#6e56f8"],[l,"#ef4d56"]].forEach(([v,c])=>{const len=C*v/tot;if(len>0)out+=`<path d="M6 42 A${R} ${R} 0 0 1 74 42" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}"/>`;off+=len});
+  return `<svg width="80" height="46" viewBox="0 0 80 46"><path d="M6 42 A${R} ${R} 0 0 1 74 42" fill="none" stroke="#eceef4" stroke-width="8"/>${out}</svg>`;
+}
+function ring(g,r){const R=20,C=2*Math.PI*R,p=g+r?g/(g+r):0;
+  return `<svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="${R}" fill="none" stroke="${g+r?"#ef4d56":"#eceef4"}" stroke-width="6"/><circle cx="26" cy="26" r="${R}" fill="none" stroke="#21a86b" stroke-width="6" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 26 26)"/></svg>`}
+const TIPS={
+  "Net P&L":"Total profit minus total loss for the trades shown. The badge is the number of trades.",
+  "Trade win %":"Share of trades that made money. Green = winners, purple = break-even, red = losers.",
+  "Profit factor":"Gross profit divided by gross loss. Above 1.0 means profitable; 2.0+ is strong.",
+  "Day win %":"Share of trading days that finished in profit.",
+  "Avg win/loss trade":"Average winning trade divided by average losing trade. Above 1.0 means your winners are bigger than your losers."
+};
+const wt=(t,extra="")=>`<div class="wt">${t} <span class="q" data-tip="${esc(TIPS[t]||"")}">i</span> ${extra}</div>`;
+function widgets(){
+  $id("widgets").innerHTML=`
+ <div class="card">${wt("Net P&L",`<span class="badge">${P.length}</span>`)}<div class="val ${cls(sum(P))}">${money(sum(P))}</div></div>
+ <div class="card">${wt("Trade win %")}<div class="wrow"><div class="val">${(P.length?W.length/P.length*100:0).toFixed(2)}%</div>
+   <div style="text-align:center">${semi(W.length,BE.length,L.length)}<div class="mini"><b class="g">${W.length}</b><b class="n">${BE.length}</b><b class="r">${L.length}</b></div></div></div></div>
+ <div class="card">${wt("Profit factor")}<div class="wrow"><div class="val">${fmtPF(PF)}</div>${ring(grossW,grossL)}</div></div>
+ <div class="card">${wt("Day win %")}<div class="wrow"><div class="val">${(dv.length?dW/dv.length*100:0).toFixed(2)}%</div>
+   <div style="text-align:center">${semi(dW,dB,dL)}<div class="mini"><b class="g">${dW}</b><b class="n">${dB}</b><b class="r">${dL}</b></div></div></div></div>
+ <div class="card">${wt("Avg win/loss trade")}<div class="val">${ratio.toFixed(2)}</div>
+   <div class="bar"><div class="g" style="width:${avgW/(avgW+avgL||1)*100}%"></div><div class="r" style="flex:1"></div></div>
+   <div class="barl"><span class="pos">${money(avgW)}</span><span class="neg">${money(-avgL)}</span></div></div>`;
+}
+
+/* ---------- charts ---------- */
+function chart(mode,target){
+  if(!dv.length){$id(target).innerHTML=`<div class="empty">No trades yet</div>`;return}
+  const Wd=560,H=330,pl=70,pr=10,pt=10,pb=26;
+  let pts,c=0;
+  if(mode==="cum")pts=dv.map(v=>c+=v);else pts=dv.slice();
+  const mx=Math.max(...pts,0),mn=Math.min(...pts,0),rg=(mx-mn)||1;
+  const n=pts.length,x=i=>pl+(n<2?(Wd-pl-pr)/2:i*(Wd-pl-pr)/(n-1)),y=v=>pt+(mx-v)*(H-pt-pb)/rg,y0=y(0);
+  let g="";for(let i=0;i<=4;i++){const v=mn+rg*i/4;g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#f0f1f6"/><text x="${pl-6}" y="${y(v)+3}" text-anchor="end">${short(Math.round(v))}</text>`}
+  g+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y0}" y2="${y0}" stroke="#d9dbe6"/>`;
+  const step=Math.max(1,Math.ceil(n/4));
+  dk.forEach((d,i)=>{if((i%step===0&&n-1-i>=step)||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${n<2?"middle":i===n-1?"end":i===0?"start":"middle"}">${d.slice(5,7)}/${d.slice(8)}/${d.slice(2,4)}</text>`});
+  let body="";
+  if(mode==="cum"){
+    const line=pts.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join("");
+    const area=line+`L${x(n-1)},${y0}L${x(0)},${y0}Z`;
+    body=`<defs><clipPath id="ca"><rect width="${Wd}" height="${y0}"/></clipPath><clipPath id="cb"><rect y="${y0}" width="${Wd}" height="${H}"/></clipPath>
+      <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21a86b" stop-opacity=".5"/><stop offset="1" stop-color="#21a86b" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="gr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ef4d56" stop-opacity=".5"/><stop offset="1" stop-color="#ef4d56" stop-opacity=".05"/></linearGradient></defs>
+      <path d="${area}" fill="url(#gg)" clip-path="url(#ca)"/><path d="${area}" fill="url(#gr)" clip-path="url(#cb)"/>
+      <path d="${line}" fill="none" stroke="#21a86b" stroke-width="2" clip-path="url(#ca)"/><path d="${line}" fill="none" stroke="#ef4d56" stroke-width="2" clip-path="url(#cb)"/>
+      ${n<2?`<circle cx="${x(0)}" cy="${y(pts[0])}" r="4" fill="${pts[0]>=0?"#21a86b":"#ef4d56"}"/>`:""}`;
+  }else{
+    const bw=Math.max(3,Math.min(22,(Wd-pl-pr)/n*0.6));
+    body=pts.map((v,i)=>`<rect x="${x(i)-bw/2}" y="${Math.min(y(v),y0)}" width="${bw}" height="${Math.abs(y(v)-y0)||1}" rx="2" fill="${v>=0?"#21a86b":"#ef4d56"}"><title>${dk[i]}: ${money(v)}</title></rect>`).join("");
+  }
+  $id(target).innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" width="100%"><style>#${target} text{font-size:17px}</style>${g}${body}</svg>`;
+}
+
+/* ---------- calendar ---------- */
+let cur=null;
+function cal(){
+  const yy=cur.getFullYear(),mm=cur.getMonth(),first=new Date(yy,mm,1).getDay(),nd=new Date(yy,mm+1,0).getDate(),prevNd=new Date(yy,mm,0).getDate();
+  const key=d=>`${yy}-${String(mm+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  $id("mlabel").textContent=cur.toLocaleString("en-US",{month:"long",year:"numeric"});
+  const mkey=key(1).slice(0,7),ms=M[mkey];
+  $id("mstats").innerHTML=`Monthly stats: <b style="background:${ms&&ms.pnl<0?"var(--redbg)":"var(--greenbg)"};color:${ms&&ms.pnl<0?"var(--red)":"var(--green)"}">${short(ms?ms.pnl:0)}</b><b style="background:#eeeafe;color:var(--accent)">${dk.filter(k=>k.startsWith(mkey)).length} days</b>`;
+  let h=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dn">${d}</div>`).join("");
+  for(let i=first;i>0;i--)h+=`<div class="day x"><span class="n">${prevNd-i+1}</span></div>`;
+  const wk=[];
+  for(let d=1;d<=nd;d++){
+    const w=Math.floor((first+d-1)/7),o=D[key(d)];wk[w]=wk[w]||{pnl:0,days:0};
+    if(o){wk[w].pnl=r2(wk[w].pnl+o.pnl);wk[w].days++}
+    const c=o?(o.pnl>0?"w":o.pnl<0?"l":"b"):"";
+    h+=`<div class="day ${c}"><span class="n">${d}</span>${o?`<div class="v ${cls(o.pnl)}">${short(o.pnl)}</div><div class="t">${o.n} trade${o.n>1?"s":""}</div><div class="s">${o.r.toFixed(2)}R, ${(o.w/o.n*100).toFixed(1)}%</div>`:""}</div>`;
+  }
+  const cells=first+nd,rest=(7-cells%7)%7;
+  for(let d=1;d<=rest;d++)h+=`<div class="day x"><span class="n">${d}</span></div>`;
+  $id("cal").innerHTML=h;
+  $id("weeks").innerHTML=wk.map((w,i)=>`<div class="wk"><span class="l">Week ${i+1}</span><span class="a ${cls(w.pnl)}">${money(w.pnl)}</span><span class="d ${w.days?"on":""}">${w.days} day${w.days===1?"":"s"}</span></div>`).join("");
+}
+$id("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);cal()};
+$id("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);cal()};
+$id("todayBtn").onclick=()=>{const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1);cal()};
+
+/* ---------- tables ---------- */
+function recent(){
+  $id("recent").innerHTML=T.length?[...T].reverse().slice(0,12).map(t=>`<tr data-id="${esc(t.id)}"><td>${fmtD(t.date)}</td><td>${esc(t.sym)}</td><td class="${cls(t.pnl)}">${money(t.pnl)}</td></tr>`).join("")
+    :`<tr><td colspan="3" style="color:var(--muted);padding:30px 0">No trades yet — click <b>+ Add Trade</b></td></tr>`;
+}
+document.querySelectorAll("[data-rt]").forEach(a=>a.onclick=()=>{document.querySelectorAll("[data-rt]").forEach(b=>b.classList.remove("on"));a.classList.add("on");
+  const r=a.dataset.rt==="recent";document.querySelector(".rtable").style.display=r?"":"none";$id("openpos").style.display=r?"none":"block";$id("viewmore").style.display=r?"":"none"});
+$id("viewmore").onclick=()=>document.querySelector('[data-v="trades"]').click();
+
+const tradeRow=(t,withDate)=>`<tr data-id="${esc(t.id)}" title="Click to edit">${withDate?`<td>${fmtD(t.date)}</td>`:""}<td><b>${esc(t.sym)}</b>${t.source==="mt5"?' <span class="badge">MT5</span>':""}</td><td><span class="tag ${t.side==="Sell"?"sell":"buy"}">${esc(t.side).toUpperCase()}</span></td><td>${fmtMins(t.mins)}</td><td>${t.r==null?"-":fmtR(t.r)}</td><td class="hide-m"><div class="tnote">${esc(t.notes)}</div></td><td style="text-align:right" class="${cls(t.pnl)}"><b>${money(t.pnl)}</b></td></tr>`;
+function tradelog(){
+  $id("tradelog").innerHTML=T.length?[...T].reverse().map(t=>tradeRow(t,true)).join("")
+    :`<tr><td colspan="7" class="empty">No trades yet. Click <b>+ Add Trade</b> or <b>Paste from MT5</b>.</td></tr>`;
+}
+
+/* ---------- score (radar) ---------- */
+function score(){
+  const winP=P.length?W.length/P.length*100:0;
+  const a1=Math.min(winP/70,1),a2=Math.min(PF/2.6,1),a3=Math.min(ratio/2.6,1);
+  const sc=((a1+a2+a3)/3*100);
+  const cx=110,cy=88,R=62,ang=[-90,30,150].map(d=>d*Math.PI/180);
+  const pt=(i,k)=>[cx+Math.cos(ang[i])*R*k,cy+Math.sin(ang[i])*R*k];
+  const poly=k=>[0,1,2].map(i=>pt(i,k).join(",")).join(" ");
+  let g="";[1,.75,.5,.25].forEach(k=>g+=`<polygon points="${poly(k)}" fill="${k===1?"#f6f5fd":"none"}" stroke="#e3e1f3"/>`);
+  [0,1,2].forEach(i=>{const[x,y]=pt(i,1);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e3e1f3"/>`});
+  const vals=[a1,a2,a3].map(v=>Math.max(v,.05));
+  const shape=[0,1,2].map(i=>pt(i,vals[i]).join(",")).join(" ");
+  const dots=[0,1,2].map(i=>{const[x,y]=pt(i,vals[i]);return `<circle cx="${x}" cy="${y}" r="3.5" fill="#6e56f8"/>`}).join("");
+  $id("score").innerHTML=`<svg viewBox="0 0 220 180" width="100%" style="max-height:200px">${g}
+   <polygon points="${shape}" fill="rgba(110,86,248,.22)" stroke="#6e56f8" stroke-width="2"/>${dots}
+   <text x="${cx}" y="16" text-anchor="middle" style="font-size:10px">Win %</text>
+   <text x="200" y="172" text-anchor="end" style="font-size:10px">Profit factor</text>
+   <text x="20" y="172" style="font-size:10px">Avg win/loss</text></svg>
+   <div class="score-num">Your Score:<b>${sc.toFixed(2)}</b></div>`;
+}
+
+/* ---------- daily journal ---------- */
+function journal(){
+  $id("journal").innerHTML=dk.length?[...dk].reverse().map(k=>{const o=D[k];
+  return `<div class="card"><div class="wrow" style="margin-bottom:8px"><b style="font-size:14px">${new Date(k+"T00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</b>
+  <span class="${cls(o.pnl)}" style="font-weight:700">Net P&L ${money(o.pnl)}</span></div>
+  <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Total trades: ${o.n} &nbsp;·&nbsp; Winners: ${o.w} &nbsp;·&nbsp; Losers: ${o.list.filter(t=>t.pnl<0).length} &nbsp;·&nbsp; Win rate: ${(o.w/o.n*100).toFixed(0)}% &nbsp;·&nbsp; ${o.r.toFixed(2)}R</div>
+  <table><tbody>${o.list.map(t=>tradeRow(t,false)).join("")}</tbody></table>
+  <textarea class="dnote" data-day="${k}" placeholder="Notes for this day — market conditions, mindset, lessons...">${esc(NOTES[k]||"")}</textarea></div>`}).join("")
+  :`<div class="card empty">No trading days yet. Add a trade and its day will appear here.</div>`;
+}
+document.addEventListener("input",e=>{if(e.target.matches(".dnote")){const k=e.target.dataset.day,v=e.target.value;if(v.trim())NOTES[k]=v;else delete NOTES[k];save()}});
+
+/* ---------- reports (YOUR STATS) ---------- */
+function reports(){
+  if(mk.length){
+    const best=mk[mv.indexOf(Math.max(...mv))],low=mk[mv.indexOf(Math.min(...mv))];
+    const mn=k=>new Date(k+"-01T00:00").toLocaleString("en-US",{month:"short",year:"numeric"});
+    $id("top3").innerHTML=`<div><b>Best Month</b><div class="v">${money(M[best].pnl)}</div><small>in ${mn(best)}</small></div>
+      <div><b>Lowest Month</b><div class="v">${money(M[low].pnl)}</div><small>in ${mn(low)}</small></div>
+      <div><b>Average</b><div class="v">${money(avg(mv))}</div><small>per Month</small></div>`;
+  }else $id("top3").innerHTML="";
+  let cw=0,cl=0,mw=0,ml=0;P.forEach(x=>{x>0?(cw++,cl=0):x<0?(cl++,cw=0):(cw=cl=0);mw=Math.max(mw,cw);ml=Math.max(ml,cl)});
+  let a=0,b=0,mdw=0,mdl=0;dv.forEach(x=>{x>0?(a++,b=0):x<0?(b++,a=0):(a=b=0);mdw=Math.max(mdw,a);mdl=Math.max(mdl,b)});
+  const hold=arr=>{arr=arr.filter(m=>m!=null&&m!==""&&!isNaN(m)).map(Number);return arr.length?Math.round(avg(arr))+" minutes":"-"};
+  const row=(l,v)=>`<div class="srow"><span>${l}</span><span>${v}</span></div>`;
+  const Wr=T.filter(t=>t.pnl>0),Lr=T.filter(t=>t.pnl<0);
+  $id("sl").innerHTML=[
+   row("Total P&L",money(sum(P))),row("Average Daily Volume",(T.length/(dv.length||1)).toFixed(2)),
+   row("Average Winning Trade",money(avgW)),row("Average Losing Trade",money(-avgL)),
+   row("Total Number of Trades",P.length),row("Number of Winning Trades",W.length),row("Number of Losing Trades",L.length),
+   row("Number of Break Even Trades",BE.length),row("Max Consecutive Wins",mw),row("Max Consecutive Losses",ml),
+   row("Total Commissions","$0.00"),row("Total Fees","$0.00"),row("Total Swap","$0.00"),
+   row("Largest Profit",money(Math.max(...P,0))),row("Largest Loss",money(Math.min(...P,0))),
+   row("Average Hold Time (All Trades)",hold(T.map(t=>t.mins))),row("Average Hold Time (Winning Trades)",hold(Wr.map(t=>t.mins))),
+   row("Average Hold Time (Losing Trades)",hold(Lr.map(t=>t.mins)))].join("");
+  $id("sr").innerHTML=[
+   row("Average Trade P&L",money(avg(P))),row("Profit Factor",fmtPF(PF)),row("Open trades",0),
+   row("Total Trading Days",dv.length),row("Winning Days",dW),row("Losing Days",dL),row("Breakeven days",dB),
+   row("Logged Days",dv.length),row("Max Consecutive Winning Days",mdw),row("Max Consecutive Losing Days",mdl),
+   row("Average Daily P&L",money(avg(dv))),row("Average Winning Day P&L",money(avg(dv.filter(x=>x>0)))),
+   row("Average Losing Day P&L",money(avg(dv.filter(x=>x<0)))),row("Largest Profitable Day (Profits)",money(Math.max(...dv,0))),
+   row("Largest Losing Day (Losses)",money(Math.min(...dv,0))),row("Average Realized R-Multiple",avg(T.map(t=>+t.r||0)).toFixed(2)+"R"),
+   row("Trade Expectancy",money(avg(P)))].join("");
+}
+
+/* ---------- reports: breakdown tables ---------- */
+const WD=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const durB=m=>m==null||m===""||isNaN(m)?"Unknown":m<5?"Under 5 min":m<15?"5 – 15 min":m<60?"15 – 60 min":m<240?"1 – 4 hours":m<1440?"4 – 24 hours":"Over 1 day";
+const rB=r=>r==null||r===""||isNaN(r)?"No R recorded":r<=-2?"-2R or worse":r<-1?"-2R to -1R":r<0?"-1R to 0R":r<1?"0R to 1R":r<2?"1R to 2R":r<3?"2R to 3R":"3R or more";
+const REPORTS={
+  weekday:{title:"PERFORMANCE BY DAY OF WEEK",col:"Day",key:t=>WD[(new Date(t.date+"T00:00").getDay()+6)%7],order:WD},
+  month:{title:"PERFORMANCE BY MONTH",col:"Month",key:t=>new Date(t.date.slice(0,7)+"-01T00:00").toLocaleString("en-US",{month:"short",year:"numeric"}),sort:(a,b)=>new Date("1 "+a)-new Date("1 "+b)},
+  duration:{title:"PERFORMANCE BY TRADE DURATION",col:"Hold time",key:t=>durB(t.mins),order:["Under 5 min","5 – 15 min","15 – 60 min","1 – 4 hours","4 – 24 hours","Over 1 day","Unknown"]},
+  symbol:{title:"PERFORMANCE BY SYMBOL",col:"Symbol",key:t=>t.sym,sort:null},
+  side:{title:"BUY VS SELL",col:"Side",key:t=>t.side,order:["Buy","Sell"]},
+  rmult:{title:"PERFORMANCE BY R-MULTIPLE",col:"R-Multiple",key:t=>rB(t.r),order:["-2R or worse","-2R to -1R","-1R to 0R","0R to 1R","1R to 2R","2R to 3R","3R or more","No R recorded"]}
+};
+let repView="overview";
+function breakdown(){
+  const R=REPORTS[repView];
+  const g={};T.forEach(t=>{const k=R.key(t);(g[k]=g[k]||[]).push(t.pnl)});
+  let keys=Object.keys(g);
+  if(R.order)keys=R.order.filter(k=>g[k]);else if(R.sort)keys.sort(R.sort);else keys.sort((a,b)=>sum(g[b])-sum(g[a]));
+  const maxAbs=Math.max(1,...keys.map(k=>Math.abs(sum(g[k]))));
+  $id("repTable").innerHTML=keys.length?`<table class="brk"><thead><tr><th>${R.col}</th><th>Trades</th><th>Win %</th><th>Net P&amp;L</th><th class="hide-m">Avg trade</th><th class="hide-m">Profit factor</th><th class="bw hide-m"></th></tr></thead><tbody>${
+    keys.map(k=>{const a=g[k],net=r2(sum(a)),w=a.filter(x=>x>0),l=a.filter(x=>x<0),gw=sum(w),gl=Math.abs(sum(l)),pf=gl?gw/gl:(gw?Infinity:0),pct=Math.abs(net)/maxAbs*50;
+      return `<tr><td>${esc(k)}</td><td>${a.length}</td><td>${(w.length/a.length*100).toFixed(1)}%</td><td class="${cls(net)}"><b>${money(net)}</b></td><td class="hide-m ${cls(avg(a))}">${money(avg(a))}</td><td class="hide-m">${fmtPF(pf)}</td>
+        <td class="hide-m"><div class="bt"><i style="${net>=0?`left:50%;width:${pct}%;background:var(--green)`:`right:50%;width:${pct}%;background:var(--red)`}"></i></div></td></tr>`}).join("")
+  }</tbody></table>`:`<div class="empty">No trades for this selection.</div>`;
+}
+function showReport(v){
+  repView=v;
+  document.querySelectorAll("[data-rep]").forEach(p=>p.classList.toggle("on",p.dataset.rep===v));
+  $id("repTitle").textContent=v==="overview"?"YOUR STATS":REPORTS[v].title;
+  $id("repOverview").style.display=v==="overview"?"":"none";$id("repTable").style.display=v==="overview"?"none":"";
+  if(v!=="overview")breakdown();
+}
+document.querySelectorAll("[data-rep]").forEach(p=>p.onclick=()=>showReport(p.dataset.rep));
+
+/* ---------- draw everything ---------- */
+function render(){
+  compute();
+  if(!cur){const last=dk[dk.length-1],n=new Date();cur=last?new Date(last.slice(0,7)+"-01T00:00"):new Date(n.getFullYear(),n.getMonth(),1)}
+  names();widgets();score();chart("cum","chart");chart("daily","chart2");cal();recent();tradelog();journal();reports();
+  if(repView!=="overview")breakdown();
+}
+
+/* ======================================================
+   ADD / EDIT / DELETE TRADES
+   ====================================================== */
+let editing=null;
+const form=$id("tform");
+function openModal(id){
+  editing=id||null;form.reset();
+  const t=id&&TRADES.find(x=>x.id===id);
+  $id("mtitle").textContent=t?"Edit Trade":"Add Trade";
+  $id("mdel").style.visibility=t?"visible":"hidden";
+  form.date.value=t?t.date:iso(new Date());
+  if(t){form.sym.value=t.sym;form.side.value=t.side==="Sell"?"Sell":"Buy";form.pnl.value=t.pnl;form.r.value=t.r??"";form.mins.value=t.mins??"";form.notes.value=t.notes||""}
+  $id("modal").classList.add("on");setTimeout(()=>(t?form.notes:form.sym).focus(),30);
+}
+function closeModal(){$id("modal").classList.remove("on");$id("pasteModal").classList.remove("on");editing=null}
+[$id("addBtn"),$id("addBtn2"),$id("fab")].forEach(b=>b.onclick=()=>openModal());
+$id("mcancel").onclick=closeModal;
+$id("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+$id("pasteModal").onclick=e=>{if(e.target.id==="pasteModal")closeModal()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr)openModal(tr.dataset.id)});
+
+form.onsubmit=e=>{
+  e.preventDefault();
+  const num=v=>v===""||v==null?null:+v;
+  const t={date:form.date.value,sym:form.sym.value.trim().toUpperCase(),side:form.side.value,pnl:+form.pnl.value,r:num(form.r.value),mins:num(form.mins.value),notes:form.notes.value.trim()};
+  const old=editing&&TRADES.find(x=>x.id===editing);
+  if(old)Object.assign(old,t);else{dropSamples();TRADES.push({...t,id:uid()})}
+  cur=new Date(t.date.slice(0,7)+"-01T00:00");
+  save();closeModal();render();toast(old?"Trade updated":"Trade added");
+};
+$id("mdel").onclick=()=>{
+  if(!editing||!confirm("Delete this trade?"))return;
+  TRADES=TRADES.filter(x=>x.id!==editing);save();closeModal();render();toast("Trade deleted");
+};
+$id("clearSample").onclick=()=>{TRADES=TRADES.filter(x=>!x.sample);cur=null;save();render()};
+$id("clearAll").onclick=()=>{
+  if(!TRADES.length)return;
+  if(!confirm(`Delete ALL ${TRADES.length} trades? Tip: download a backup first.`))return;
+  TRADES=[];cur=null;save();render();
+};
+
+/* ---------- rename ---------- */
+$id("userBox").onclick=()=>{const v=prompt("Your name:",SET.user);if(v&&v.trim()){SET.user=v.trim();save();names()}};
+
+/* ======================================================
+   PASTE FROM MT5  (History tab → Positions → Ctrl+A, Ctrl+C)
+   MT5 columns: Time | Position | Symbol | Type | Volume | Price | S/L | T/P |
+                Time | Price | Commission | Swap | Profit
+   ====================================================== */
+const DT=/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/;
+const toDate=s=>{const m=String(s).trim().match(DT);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)):null};
+const numOf=s=>{const x=String(s??"").replace(/[\s ,]/g,"");return /^[-+]?\d+(\.\d+)?$/.test(x)?+x:null};
+function parseMT5(text){
+  const out=[];
+  String(text).split(/\r?\n/).forEach(line=>{
+    const c=(line.includes("\t")?line.split("\t"):line.trim().split(/\s{2,}/)).map(s=>s.trim());
+    const ti=c.findIndex(s=>/^(buy|sell)$/i.test(s));                 // the Type column
+    if(ti<1)return;                                                    // not a trade row (header, balance, etc.)
+    const di=c.map((s,i)=>toDate(s)?i:-1).filter(i=>i>=0);
+    if(di.length<2)return;                                             // needs open + close time
+    const open=toDate(c[di[0]]),ci=di[di.length-1],close=toDate(c[ci]);
+    const nums=c.slice(ci+1).map(numOf).filter(v=>v!==null);           // close price, commission, swap, profit
+    if(!nums.length)return;
+    const pnl=r2(nums.length>=4?sum(nums.slice(-3)):nums[nums.length-1]);
+    const side=/^buy$/i.test(c[ti])?"Buy":"Sell";
+    const sym=c[ti-1].toUpperCase();
+    const pos=numOf(c[di[0]+1])!==null&&di[0]+1<ti?c[di[0]+1]:sym+"-"+c[di[0]];
+    const entry=numOf(c[ti+2]),sl=numOf(c[ti+3]),exit=nums.length>=4?nums[0]:null;
+    let r=null;                                                        // R from the stop loss (price distance)
+    if(sl&&entry&&exit!=null&&Math.abs(entry-sl)>0)r=r2((side==="Buy"?exit-entry:entry-exit)/Math.abs(entry-sl));
+    out.push({id:"mt5-"+pos,date:iso(close),sym,side,pnl,r,mins:Math.max(0,Math.round((close-open)/60000)),notes:"",source:"mt5"});
+  });
+  return out;
+}
+function pastePreview(){
+  const list=parseMT5($id("pasteBox").value),have=new Set(TRADES.map(t=>t.id));
+  const fresh=list.filter(t=>!have.has(t.id));
+  $id("pasteInfo").innerHTML=!$id("pasteBox").value.trim()?"":
+    !list.length?`<span class="neg">No trades found. Use the <b>History</b> report (Report → HTML), or right-click History, choose <b>Positions</b> and copy again.</span>`:
+    `Found <b>${list.length}</b> trade${list.length>1?"s":""}: <b class="pos">${fresh.length} new</b>${list.length-fresh.length?`, ${list.length-fresh.length} already in your journal`:""}.`;
+  return fresh;
+}
+/* ---------- MT5 HTML report (History → right-click → Report → HTML) ---------- */
+function decodeFile(buf){                 // MT5 saves reports as UTF-16
+  const b=new Uint8Array(buf);
+  if(b[0]===0xFF&&b[1]===0xFE)return new TextDecoder("utf-16le").decode(buf);
+  if(b[0]===0xFE&&b[1]===0xFF)return new TextDecoder("utf-16be").decode(buf);
+  let z=0;for(let i=1;i<Math.min(b.length,400);i+=2)if(b[i]===0)z++;
+  return new TextDecoder(z>50?"utf-16le":"utf-8").decode(buf);
+}
+function reportToText(html){              // keep only the "Positions" table, one row per line
+  const doc=new DOMParser().parseFromString(html,"text/html"),lines=[];let sec="";
+  doc.querySelectorAll("tr").forEach(tr=>{
+    const head=tr.textContent.trim().toLowerCase();
+    if(/^(positions|orders|deals|open positions|working orders|results|summary)$/.test(head)){sec=head;return}
+    if(sec&&sec!=="positions")return;
+    lines.push([...tr.cells].filter(td=>!td.classList.contains("hidden")&&td.style.display!=="none").map(td=>td.textContent.trim()).join("\t"));
+  });
+  return lines.join("\n");
+}
+async function loadReport(file){
+  if(!file)return;
+  if(!/\.html?$/i.test(file.name)){toast("Please choose the .html report from MT5");return}
+  if(!$id("pasteModal").classList.contains("on"))openPaste();
+  const html=decodeFile(await file.arrayBuffer());
+  $id("reportName").textContent=file.name;
+  if(/window\.__report\s*=/.test(html)){   // MT5 "Reports" summary page: charts and totals only, no trade list
+    $id("pasteBox").value="";
+    $id("pasteInfo").innerHTML=`<span class="neg"><b>This is the MT5 "Reports" summary file. It has charts and totals but no list of trades.</b></span><br>
+      Use the trade history report instead: in MT5, open <b>Toolbox → History</b> (bottom of the screen), right-click in the list, choose <b>Report → HTML</b>.
+      That file is named <b>ReportHistory-…html</b>.`;
+    return;
+  }
+  $id("pasteBox").value=reportToText(html);
+  pastePreview();
+}
+/* dropping the file anywhere on the page imports it (instead of the browser opening it) */
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&!e.target.closest("#dropZone"))loadReport(f)});
+$id("reportBtn").onclick=()=>$id("reportFile").click();
+$id("reportFile").onchange=e=>{loadReport(e.target.files[0]);e.target.value=""};
+$id("dropZone").ondragover=e=>{e.preventDefault();$id("dropZone").classList.add("over")};
+$id("dropZone").ondragleave=()=>$id("dropZone").classList.remove("over");
+$id("dropZone").ondrop=e=>{e.preventDefault();$id("dropZone").classList.remove("over");loadReport(e.dataTransfer.files[0])};
+
+function openPaste(){$id("pasteBox").value="";$id("reportName").textContent="";pastePreview();$id("pasteModal").classList.add("on");setTimeout(()=>$id("pasteBox").focus(),30)}
+$id("pasteBtn2").onclick=openPaste;
+$id("pasteBox").oninput=pastePreview;
+$id("pasteCancel").onclick=closeModal;
+$id("pasteGo").onclick=()=>{
+  const fresh=pastePreview();
+  if(!fresh.length){toast("No new trades to add");return}
+  dropSamples();TRADES=TRADES.concat(fresh);cur=null;save();closeModal();render();
+  toast(`${fresh.length} trade${fresh.length>1?"s":""} added from MT5`);
+};
+
+/* ======================================================
+   BACKUP / CSV
+   ====================================================== */
+function download(name,text,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+const stamp=()=>iso(new Date());
+const realTrades=()=>TRADES.filter(t=>!t.sample);
+$id("exportJson").onclick=()=>download(`trading-journal-backup-${stamp()}.json`,JSON.stringify({app:"trading-journal",version:1,exported:new Date().toISOString(),trades:realTrades(),notes:NOTES,settings:SET},null,2),"application/json");
+$id("exportCsv").onclick=()=>{
+  const q=v=>{v=String(v??"");return /[",\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+  const rows=[["date","symbol","side","pnl","r","mins","notes"],...realTrades().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.sym,t.side,t.pnl,t.r??"",t.mins??"",t.notes||""])];
+  download(`trades-${stamp()}.csv`,"﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv");
+};
+$id("importBtn").onclick=()=>$id("file").click();
+$id("file").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  try{
+    const j=JSON.parse(await file.text());
+    const list=(Array.isArray(j)?j:(j.trades||[])).filter(t=>t&&t.date&&t.sym&&!isNaN(+t.pnl));
+    const have=new Set(TRADES.map(t=>t.id)),fresh=list.filter(t=>!have.has(t.id)).map(t=>({...t,id:t.id||uid(),sample:undefined}));
+    if(!fresh.length){alert("No new trades found in that backup.");return}
+    if(!confirm(`Restore ${fresh.length} trade${fresh.length>1?"s":""} from this backup?`))return;
+    dropSamples();TRADES=TRADES.concat(fresh);if(j.notes)Object.assign(NOTES,j.notes);if(j.settings)Object.assign(SET,j.settings);
+    cur=null;save();render();toast("Backup restored");
+  }catch(err){alert("That file is not a journal backup (.json).")}
+};
+
+/* ---------- sidebar switching ---------- */
+const titles={dash:"Dashboard",journal:"Daily Journal",trades:"Trades",reports:"Reports"};
+document.querySelectorAll(".nav a").forEach(n=>n.onclick=()=>{
+  document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("on"));n.classList.add("on");
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));$id("v-"+n.dataset.v).classList.add("on");
+  $id("title").textContent=titles[n.dataset.v];
+});
+
+render();
+</script>
+</body>
+</html>

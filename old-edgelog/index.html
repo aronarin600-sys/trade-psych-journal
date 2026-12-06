@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdgeLog — Trading Journal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 17 9 11 13 15 21 7"></polyline>
+            <polyline points="14 7 21 7 21 14"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">EdgeLog</div>
+          <div class="brand-sub">Trading Journal</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="trades" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span>Trade Log</span>
+          <span class="nav-badge" id="nav-trade-count">0</span>
+        </button>
+        <button class="nav-item" data-view="calendar" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>P&amp;L Calendar</span>
+        </button>
+        <button class="nav-item" data-view="psychology" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.9-3.5 6.1V17a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1.9C6.4 13.9 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="22" x2="15" y2="22"/></svg>
+          <span>Setups &amp; Mind</span>
+        </button>
+        <button class="nav-item" data-view="backup" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Import / Export</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="account-box">
+          <div class="account-label">Account Balance</div>
+          <div class="account-value tabular" id="sidebar-balance">$10,000.00</div>
+          <button class="link-btn" id="open-settings-btn" type="button">Edit starting capital</button>
+        </div>
+
+        <button class="theme-toggle" id="theme-toggle-btn" type="button">
+          <span id="theme-toggle-label">Switch to Light Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+            <p class="page-subtitle" id="page-subtitle">Your performance across Stocks, Forex, Crypto, and Futures/Options</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <select id="global-market-filter" class="select-input" aria-label="Filter by market">
+            <option value="all">All Markets</option>
+            <option value="Stocks">Stocks / ETFs</option>
+            <option value="Forex">Forex</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Futures/Options">Futures / Options</option>
+          </select>
+          <button class="btn btn-primary" id="new-trade-btn" type="button">
+            <span>+ Log Trade</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Empty / Demo Banner -->
+        <div class="demo-banner hidden" id="demo-banner">
+          <div>
+            <strong>Demo data loaded.</strong> Explore how EdgeLog works, or clear the sample trades whenever you're ready to log your own.
+          </div>
+          <div class="demo-banner-actions">
+            <button class="btn btn-ghost btn-sm" id="clear-demo-btn" type="button">Start Fresh (Clear Demo)</button>
+          </div>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid" id="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Net P&amp;L</div>
+              <div class="kpi-value tabular" id="kpi-net-pnl">$0.00</div>
+              <div class="kpi-meta tabular" id="kpi-roi">0.00% return</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Win Rate</div>
+              <div class="kpi-value tabular" id="kpi-win-rate">0.0%</div>
+              <div class="kpi-meta tabular" id="kpi-wl-record">0W / 0L / 0BE</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Profit Factor</div>
+              <div class="kpi-value tabular" id="kpi-profit-factor">0.00</div>
+              <div class="kpi-meta tabular" id="kpi-expectancy">Expectancy: $0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg Win / Avg Loss</div>
+              <div class="kpi-value tabular" id="kpi-avg-wl">$0 / $0</div>
+              <div class="kpi-meta tabular" id="kpi-avg-r">Avg R: —</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Max Drawdown</div>
+              <div class="kpi-value tabular" id="kpi-drawdown">$0.00</div>
+              <div class="kpi-meta tabular" id="kpi-streak">Streak: —</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Equity Curve</h2>
+                  <p class="card-desc">Cumulative net P&amp;L over closed trades</p>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-dot"></span> Account Equity
+                </div>
+              </div>
+              <div class="chart-wrap" id="equity-chart-wrap">
+                <svg id="equity-chart" viewBox="0 0 760 280" preserveAspectRatio="none" role="img" aria-label="Equity curve chart"></svg>
+                <div class="chart-tooltip hidden" id="chart-tooltip"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">By Market</h2>
+                  <p class="card-desc">Net P&amp;L and win rate per market</p>
+                </div>
+              </div>
+              <div class="breakdown-list" id="market-breakdown"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Trades</h2>
+                <p class="card-desc">Your latest 6 logged positions</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="view-all-trades-btn" type="button">View all trades &rarr;</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="recent-trades-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Symbol</th>
+                    <th>Market</th>
+                    <th>Side</th>
+                    <th>Setup</th>
+                    <th>R-Mult</th>
+                    <th class="text-right">Net P&amp;L</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-trades-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: TRADE LOG -->
+        <section class="view" id="view-trades">
+          <div class="card">
+            <div class="filters-bar">
+              <input type="search" id="filter-search" class="text-input" placeholder="Search symbol, setup, or notes..." />
+              <select id="filter-side" class="select-input">
+                <option value="all">All Sides</option>
+                <option value="Long">Long</option>
+                <option value="Short">Short</option>
+              </select>
+              <select id="filter-outcome" class="select-input">
+                <option value="all">All Outcomes</option>
+                <option value="Win">Wins</option>
+                <option value="Loss">Losses</option>
+                <option value="Breakeven">Breakeven</option>
+              </select>
+              <select id="filter-setup" class="select-input">
+                <option value="all">All Setups</option>
+              </select>
+              <input type="date" id="filter-date-from" class="text-input date-input" title="From date" />
+              <input type="date" id="filter-date-to" class="text-input date-input" title="To date" />
+              <button class="btn btn-ghost btn-sm" id="reset-filters-btn" type="button">Reset</button>
+            </div>
+
+            <div class="table-summary" id="table-summary">Showing 0 trades</div>
+
+            <div class="table-scroll">
+              <table class="data-table sortable" id="trades-table">
+                <thead>
+                  <tr>
+                    <th data-sort="date">Date <span class="sort-ind"></span></th>
+                    <th data-sort="symbol">Symbol <span class="sort-ind"></span></th>
+                    <th data-sort="market">Market <span class="sort-ind"></span></th>
+                    <th data-sort="side">Side <span class="sort-ind"></span></th>
+                    <th>Entry &rarr; Exit</th>
+                    <th>Size</th>
+                    <th>Setup / Emotion</th>
+                    <th data-sort="rMultiple">R <span class="sort-ind"></span></th>
+                    <th data-sort="netPnl" class="text-right">Net P&amp;L <span class="sort-ind"></span></th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="trades-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CALENDAR -->
+        <section class="view" id="view-calendar">
+          <div class="card">
+            <div class="calendar-toolbar">
+              <div class="calendar-nav">
+                <button class="btn btn-ghost btn-sm" id="cal-prev-btn" type="button">&larr; Prev</button>
+                <h2 class="calendar-month" id="cal-month-label">Month Year</h2>
+                <button class="btn btn-ghost btn-sm" id="cal-next-btn" type="button">Next &rarr;</button>
+                <button class="btn btn-ghost btn-sm" id="cal-today-btn" type="button">Today</button>
+              </div>
+              <div class="calendar-month-stats" id="cal-month-stats"></div>
+            </div>
+
+            <div class="calendar-grid-wrap">
+              <div class="calendar-header-row">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+                <div class="week-col-header">Weekly</div>
+              </div>
+              <div class="calendar-body" id="calendar-body"></div>
+            </div>
+          </div>
+
+          <div class="card hidden" id="calendar-day-detail">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="cal-detail-title">Trades on Date</h3>
+                <p class="card-desc" id="cal-detail-sub"></p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="close-cal-detail-btn" type="button">Close</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Market</th>
+                    <th>Side</th>
+                    <th>Setup</th>
+                    <th>Emotion</th>
+                    <th class="text-right">Net P&amp;L</th>
+                  </tr>
+                </thead>
+                <tbody id="cal-detail-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETUPS & PSYCHOLOGY -->
+        <section class="view" id="view-psychology">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Performance by Setup</h2>
+                  <p class="card-desc">Identify your highest-edge strategies</p>
+                </div>
+              </div>
+              <div class="breakdown-list" id="setup-breakdown"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Psychology &amp; Mindset Impact</h2>
+                  <p class="card-desc">See how your emotional state affects results</p>
+                </div>
+              </div>
+              <div class="breakdown-list" id="emotion-breakdown"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Common Mistakes Tracker</h2>
+                <p class="card-desc">Cost of execution errors across your journal</p>
+              </div>
+            </div>
+            <div class="breakdown-list" id="mistake-breakdown"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: IMPORT / EXPORT -->
+        <section class="view" id="view-backup">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Backup &amp; Restore (JSON)</h2>
+                  <p class="card-desc">Your trades live in this browser's localStorage. Export a backup anytime so you never lose your journal.</p>
+                </div>
+              </div>
+              <div class="action-stack">
+                <button class="btn btn-primary" id="export-json-btn" type="button">Download Full JSON Backup</button>
+                <label class="file-upload-btn btn btn-ghost">
+                  <span>Import JSON Backup</span>
+                  <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+                </label>
+                <div class="inline-note">Importing JSON lets you choose whether to merge with existing trades or replace them.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Spreadsheet Sync (CSV)</h2>
+                  <p class="card-desc">Open your trades in Excel or Google Sheets, or import trades from a CSV file.</p>
+                </div>
+              </div>
+              <div class="action-stack">
+                <button class="btn btn-primary" id="export-csv-btn" type="button">Export Trades to CSV</button>
+                <label class="file-upload-btn btn btn-ghost">
+                  <span>Import Trades from CSV</span>
+                  <input type="file" id="import-csv-input" accept=".csv,text/csv" hidden />
+                </label>
+                <button class="link-btn" id="download-csv-template-btn" type="button">Download blank CSV template</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card danger-zone">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Sample Data &amp; Reset</h2>
+                <p class="card-desc">Load sample trades to test analytics, or wipe all local data.</p>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-ghost" id="load-sample-btn" type="button">Load Sample Trades</button>
+              <button class="btn btn-danger" id="wipe-data-btn" type="button">Delete All Trades</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TRADE -->
+  <div class="modal-backdrop hidden" id="trade-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trade-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="trade-modal-title">Log Trade</h2>
+        <button class="icon-btn" id="close-trade-modal" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="trade-form" class="modal-body">
+        <input type="hidden" id="trade-id" />
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="trade-date">Date &amp; Time</label>
+            <input type="datetime-local" id="trade-date" required />
+          </div>
+          <div class="form-field">
+            <label for="trade-market">Market</label>
+            <select id="trade-market" required>
+              <option value="Stocks">Stocks / ETFs</option>
+              <option value="Forex">Forex</option>
+              <option value="Crypto">Crypto</option>
+              <option value="Futures/Options">Futures / Options</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="trade-symbol">Symbol / Pair</label>
+            <input type="text" id="trade-symbol" placeholder="e.g. AAPL, EURUSD, BTCUSDT, ES" required />
+          </div>
+          <div class="form-field">
+            <label for="trade-side">Direction</label>
+            <select id="trade-side" required>
+              <option value="Long">Long (Buy)</option>
+              <option value="Short">Short (Sell)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section-title">Execution &amp; P&amp;L</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="trade-entry">Entry Price</label>
+            <input type="number" step="any" id="trade-entry" placeholder="0.00" required />
+          </div>
+          <div class="form-field">
+            <label for="trade-exit">Exit Price</label>
+            <input type="number" step="any" id="trade-exit" placeholder="0.00" required />
+          </div>
+          <div class="form-field">
+            <label for="trade-size" id="trade-size-label">Quantity / Size</label>
+            <input type="number" step="any" id="trade-size" placeholder="e.g. 100" required />
+          </div>
+          <div class="form-field">
+            <label for="trade-multiplier">Multiplier <span class="hint-inline">(1 for stocks/crypto, 100 options, etc.)</span></label>
+            <input type="number" step="any" id="trade-multiplier" value="1" />
+          </div>
+          <div class="form-field">
+            <label for="trade-fees">Fees / Commission ($)</label>
+            <input type="number" step="any" id="trade-fees" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="trade-risk">Planned Risk ($) <span class="hint-inline">(for R-Multiple)</span></label>
+            <input type="number" step="any" id="trade-risk" placeholder="Optional e.g. 100" />
+          </div>
+        </div>
+
+        <div class="pnl-preview-bar">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="trade-manual-pnl-toggle" />
+            <span>Enter exact Net P&amp;L manually (useful for Forex pips / Futures ticks)</span>
+          </label>
+          <div class="pnl-preview-right">
+            <input type="number" step="any" id="trade-manual-pnl" class="hidden" placeholder="Exact Net P&L ($)" />
+            <div class="calculated-pill tabular" id="trade-pnl-preview">Net P&amp;L: $0.00</div>
+          </div>
+        </div>
+
+        <div class="form-section-title">Strategy, Psychology &amp; Notes</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="trade-setup">Setup / Strategy Tag</label>
+            <input type="text" id="trade-setup" list="setup-suggestions" placeholder="e.g. Breakout, Pullback" />
+            <datalist id="setup-suggestions">
+              <option value="Breakout"></option>
+              <option value="Pullback"></option>
+              <option value="Trend Following"></option>
+              <option value="Mean Reversion"></option>
+              <option value="Liquidity Sweep"></option>
+              <option value="ORB (Opening Range)"></option>
+              <option value="Scalp"></option>
+              <option value="Swing"></option>
+            </datalist>
+          </div>
+          <div class="form-field">
+            <label for="trade-emotion">Emotional State</label>
+            <select id="trade-emotion">
+              <option value="Disciplined">Disciplined / Calm</option>
+              <option value="Confident">Confident</option>
+              <option value="FOMO">FOMO</option>
+              <option value="Revenge">Revenge Trading</option>
+              <option value="Fearful">Fearful / Hesitant</option>
+              <option value="Impatient">Impatient / Bored</option>
+              <option value="Overconfident">Overconfident</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Mistakes Made (check any that apply)</label>
+          <div class="mistake-chips" id="mistake-chips">
+            <label class="chip-check"><input type="checkbox" value="Chased Entry" /><span>Chased Entry</span></label>
+            <label class="chip-check"><input type="checkbox" value="Moved Stop Loss" /><span>Moved Stop Loss</span></label>
+            <label class="chip-check"><input type="checkbox" value="Oversized" /><span>Oversized</span></label>
+            <label class="chip-check"><input type="checkbox" value="Exited Early" /><span>Exited Early</span></label>
+            <label class="chip-check"><input type="checkbox" value="Ignored Plan" /><span>Ignored Plan</span></label>
+            <label class="chip-check"><input type="checkbox" value="Overtrading" /><span>Overtrading</span></label>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="trade-notes">Trade Notes &amp; Lessons Learned</label>
+          <textarea id="trade-notes" rows="3" placeholder="Why did you enter? Did you follow your rules? What would you do differently next time?"></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="trade-chart-url">Chart Screenshot URL (optional)</label>
+            <input type="url" id="trade-chart-url" placeholder="https://www.tradingview.com/x/..." />
+          </div>
+          <div class="form-field">
+            <label for="trade-image-upload">Or Upload Screenshot Image (optional)</label>
+            <input type="file" id="trade-image-upload" accept="image/*" />
+          </div>
+        </div>
+        <div class="screenshot-preview hidden" id="screenshot-preview-wrap">
+          <img id="screenshot-preview-img" alt="Trade screenshot preview" />
+          <button type="button" class="btn btn-ghost btn-sm" id="remove-screenshot-btn">Remove image</button>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="cancel-trade-modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Trade</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIEW TRADE DETAILS -->
+  <div class="modal-backdrop hidden" id="detail-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="detail-modal-title">Trade Details</h2>
+        <button class="icon-btn" id="close-detail-modal" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="detail-delete-btn" type="button">Delete</button>
+        <button class="btn btn-primary" id="detail-edit-btn" type="button">Edit Trade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ACCOUNT SETTINGS -->
+  <div class="modal-backdrop hidden" id="settings-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-xs">
+      <div class="modal-header">
+        <h2>Journal Settings</h2>
+        <button class="icon-btn" id="close-settings-modal" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <div class="form-field">
+          <label for="setting-capital">Starting Account Capital</label>
+          <input type="number" step="any" id="setting-capital" required />
+        </div>
+        <div class="form-field">
+          <label for="setting-currency">Currency Symbol</label>
+          <select id="setting-currency">
+            <option value="$">$ (USD)</option>
+            <option value="€">€ (EUR)</option>
+            <option value="£">£ (GBP)</option>
+            <option value="₹">₹ (INR)</option>
+            <option value="¥">¥ (JPY)</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="cancel-settings-modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
